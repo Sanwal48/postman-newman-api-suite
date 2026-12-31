@@ -1,0 +1,577 @@
+{
+  "info": {
+    "_postman_id": "b2d4f6a8-1c3e-4f50-8a7b-9d0e1f2a3b4c",
+    "name": "JSONPlaceholder API QA Suite",
+    "description": "Status, latency, header, and JSON schema checks for the public JSONPlaceholder REST API. Author: Sanwal Farooq.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Posts",
+      "item": [
+        {
+          "name": "GET /posts - list all posts",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const sla = Number(pm.environment.get('maxResponseTimeMs') || 3000);",
+                  "pm.test(`Response time is under ${sla} ms`, function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(sla);",
+                  "});",
+                  "pm.test('Status is 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Content-Type is JSON', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "const postSchema = {",
+                  "    type: 'object',",
+                  "    required: ['userId', 'id', 'title', 'body'],",
+                  "    properties: {",
+                  "        userId: { type: 'integer' },",
+                  "        id: { type: 'integer' },",
+                  "        title: { type: 'string' },",
+                  "        body: { type: 'string' }",
+                  "    }",
+                  "};",
+                  "pm.test('Returns 100 posts that match the post schema', function () {",
+                  "    const posts = pm.response.json();",
+                  "    pm.expect(posts).to.be.an('array').with.lengthOf(100);",
+                  "    posts.forEach((post) => pm.response.to.have.jsonSchema({ type: 'array', items: postSchema }));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/posts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "posts"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /posts/:id - single post",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const sla = Number(pm.environment.get('maxResponseTimeMs') || 3000);",
+                  "pm.test(`Response time is under ${sla} ms`, function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(sla);",
+                  "});",
+                  "pm.test('Status is 200 OK', () => pm.response.to.have.status(200));",
+                  "const postSchema = {",
+                  "    type: 'object',",
+                  "    required: ['userId', 'id', 'title', 'body'],",
+                  "    properties: {",
+                  "        userId: { type: 'integer' },",
+                  "        id: { type: 'integer' },",
+                  "        title: { type: 'string' },",
+                  "        body: { type: 'string' }",
+                  "    }",
+                  "};",
+                  "pm.test('Post matches schema and requested id', function () {",
+                  "    const post = pm.response.json();",
+                  "    pm.response.to.have.jsonSchema(postSchema);",
+                  "    pm.expect(post.id).to.eql(Number(pm.environment.get('postId')));",
+                  "    pm.expect(post.title).to.not.be.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/posts/{{postId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "posts",
+                "{{postId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /posts?userId= - filter posts by user",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const sla = Number(pm.environment.get('maxResponseTimeMs') || 3000);",
+                  "pm.test(`Response time is under ${sla} ms`, function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(sla);",
+                  "});",
+                  "pm.test('Status is 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Every post belongs to the requested user', function () {",
+                  "    const posts = pm.response.json();",
+                  "    const userId = Number(pm.environment.get('userId'));",
+                  "    pm.expect(posts).to.be.an('array').that.is.not.empty;",
+                  "    posts.forEach((post) => pm.expect(post.userId).to.eql(userId));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/posts?userId={{userId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "posts"
+              ],
+              "query": [
+                {
+                  "key": "userId",
+                  "value": "{{userId}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /posts - create a post",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const sla = Number(pm.environment.get('maxResponseTimeMs') || 3000);",
+                  "pm.test(`Response time is under ${sla} ms`, function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(sla);",
+                  "});",
+                  "pm.test('Status is 201 Created', () => pm.response.to.have.status(201));",
+                  "pm.test('Created post echoes the payload and receives an id', function () {",
+                  "    const created = pm.response.json();",
+                  "    pm.expect(created).to.include({ title: 'QA automation portfolio', userId: 1 });",
+                  "    pm.expect(created.id).to.be.a('number');",
+                  "    pm.collectionVariables.set('createdPostId', created.id);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/posts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "posts"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"QA automation portfolio\",\n  \"body\": \"Created by the Newman API suite\",\n  \"userId\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "PUT /posts/:id - replace a post",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const sla = Number(pm.environment.get('maxResponseTimeMs') || 3000);",
+                  "pm.test(`Response time is under ${sla} ms`, function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(sla);",
+                  "});",
+                  "pm.test('Status is 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Post is fully replaced', function () {",
+                  "    const updated = pm.response.json();",
+                  "    pm.expect(updated.title).to.eql('Updated title');",
+                  "    pm.expect(updated.id).to.eql(Number(pm.environment.get('postId')));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/posts/{{postId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "posts",
+                "{{postId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": 1,\n  \"title\": \"Updated title\",\n  \"body\": \"Replaced body\",\n  \"userId\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "PATCH /posts/:id - partial update",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const sla = Number(pm.environment.get('maxResponseTimeMs') || 3000);",
+                  "pm.test(`Response time is under ${sla} ms`, function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(sla);",
+                  "});",
+                  "pm.test('Status is 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Only the title changes', function () {",
+                  "    const patched = pm.response.json();",
+                  "    pm.expect(patched.title).to.eql('Patched title');",
+                  "    pm.expect(patched.body).to.be.a('string').and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/posts/{{postId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "posts",
+                "{{postId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Patched title\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "DELETE /posts/:id - delete a post",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const sla = Number(pm.environment.get('maxResponseTimeMs') || 3000);",
+                  "pm.test(`Response time is under ${sla} ms`, function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(sla);",
+                  "});",
+                  "pm.test('Status is 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Response body is an empty object', function () {",
+                  "    pm.expect(pm.response.json()).to.be.an('object').that.is.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/posts/{{postId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "posts",
+                "{{postId}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Comments & Users",
+      "item": [
+        {
+          "name": "GET /posts/:id/comments - nested comments",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const sla = Number(pm.environment.get('maxResponseTimeMs') || 3000);",
+                  "pm.test(`Response time is under ${sla} ms`, function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(sla);",
+                  "});",
+                  "pm.test('Status is 200 OK', () => pm.response.to.have.status(200));",
+                  "const commentSchema = {",
+                  "    type: 'object',",
+                  "    required: ['postId', 'id', 'name', 'email', 'body'],",
+                  "    properties: {",
+                  "        postId: { type: 'integer' },",
+                  "        id: { type: 'integer' },",
+                  "        name: { type: 'string' },",
+                  "        email: { type: 'string', format: 'email' },",
+                  "        body: { type: 'string' }",
+                  "    }",
+                  "};",
+                  "pm.test('Comments match schema and belong to the post', function () {",
+                  "    const comments = pm.response.json();",
+                  "    pm.expect(comments).to.be.an('array').that.is.not.empty;",
+                  "    comments.forEach((c) => {",
+                  "        pm.response.to.have.jsonSchema({ type: 'array', items: commentSchema });",
+                  "        pm.expect(c.postId).to.eql(Number(pm.environment.get('postId')));",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/posts/{{postId}}/comments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "posts",
+                "{{postId}}",
+                "comments"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /users/:id - user profile",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const sla = Number(pm.environment.get('maxResponseTimeMs') || 3000);",
+                  "pm.test(`Response time is under ${sla} ms`, function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(sla);",
+                  "});",
+                  "pm.test('Status is 200 OK', () => pm.response.to.have.status(200));",
+                  "const userSchema = {",
+                  "    type: 'object',",
+                  "    required: ['id', 'name', 'username', 'email', 'address'],",
+                  "    properties: {",
+                  "        id: { type: 'integer' },",
+                  "        name: { type: 'string' },",
+                  "        username: { type: 'string' },",
+                  "        email: { type: 'string' },",
+                  "        address: {",
+                  "            type: 'object',",
+                  "            required: ['street', 'city', 'zipcode'],",
+                  "            properties: { geo: { type: 'object', required: ['lat', 'lng'] } }",
+                  "        }",
+                  "    }",
+                  "};",
+                  "pm.test('User matches schema and has a valid email', function () {",
+                  "    const user = pm.response.json();",
+                  "    pm.response.to.have.jsonSchema(userSchema, user);",
+                  "    pm.expect(user.email).to.match(/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users/{{userId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "{{userId}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Negative cases",
+      "item": [
+        {
+          "name": "GET /posts/9999 - unknown post returns 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const sla = Number(pm.environment.get('maxResponseTimeMs') || 3000);",
+                  "pm.test(`Response time is under ${sla} ms`, function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(sla);",
+                  "});",
+                  "pm.test('Status is 404 Not Found', () => pm.response.to.have.status(404));",
+                  "pm.test('Body is an empty object', () => pm.expect(pm.response.json()).to.be.an('object').that.is.empty);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/posts/9999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "posts",
+                "9999"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /unknown-route - unknown route returns 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const sla = Number(pm.environment.get('maxResponseTimeMs') || 3000);",
+                  "pm.test(`Response time is under ${sla} ms`, function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(sla);",
+                  "});",
+                  "pm.test('Status is 404 Not Found', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/unknown-route",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "unknown-route"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "createdPostId",
+      "value": ""
+    }
+  ]
+}
